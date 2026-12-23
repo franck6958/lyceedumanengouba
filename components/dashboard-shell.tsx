@@ -25,6 +25,8 @@ type ShellProps = {
   brand: { name: string; tagline: string };
   user: { email: string; roleKey: string; initials: string };
   items: ShellNavItem[];
+  /** Extra control shown first on the right of the header. */
+  headerAction?: React.ReactNode;
   children: React.ReactNode;
 };
 
@@ -195,7 +197,13 @@ function NavList({
   );
 }
 
-export function DashboardShell({ brand, user, items, children }: ShellProps) {
+export function DashboardShell({
+  brand,
+  user,
+  items,
+  headerAction,
+  children,
+}: ShellProps) {
   const t = useTranslations();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -287,6 +295,7 @@ export function DashboardShell({ brand, user, items, children }: ShellProps) {
             </p>
           </div>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            {headerAction}
             <ThemeToggle />
             <div className="hidden sm:block">
               <LocaleSwitcher />

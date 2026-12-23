@@ -104,7 +104,8 @@ export async function notifyGuardiansOfStudents(
   studentIds: string[],
   event: NotificationEvent,
   build: (locale: NotificationLocale) => NotificationContent,
-  studentId?: string | null
+  studentId?: string | null,
+  options: { pushOnly?: boolean } = {}
 ): Promise<void> {
   if (studentIds.length === 0) return;
 
@@ -120,7 +121,7 @@ export async function notifyGuardiansOfStudents(
       const locale = await resolveGuardianLocale(guardianId);
       const content = build(locale);
       const tasks: Promise<void>[] = [pushToGuardian(guardianId, content)];
-      if (guardian.email) {
+      if (guardian.email && !options.pushOnly) {
         tasks.push(
           dispatchOne({
             establishmentId,
@@ -133,7 +134,7 @@ export async function notifyGuardiansOfStudents(
           })
         );
       }
-      if (guardian.phone) {
+      if (guardian.phone && !options.pushOnly) {
         tasks.push(
           dispatchOne({
             establishmentId,
@@ -156,13 +157,15 @@ export async function notifyStudentGuardians(
   establishmentId: string,
   studentId: string,
   event: NotificationEvent,
-  build: (locale: NotificationLocale) => NotificationContent
+  build: (locale: NotificationLocale) => NotificationContent,
+  options: { pushOnly?: boolean } = {}
 ): Promise<void> {
   await notifyGuardiansOfStudents(
     establishmentId,
     [studentId],
     event,
     build,
-    studentId
+    studentId,
+    options
   );
 }

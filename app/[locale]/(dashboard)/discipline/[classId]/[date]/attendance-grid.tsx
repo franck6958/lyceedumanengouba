@@ -21,6 +21,7 @@ type StudentRow = {
   absent: boolean;
   justified: boolean;
   justification: string;
+  parents: { id: string; name: string; hasAccount: boolean }[];
 };
 
 export function AttendanceGrid({
@@ -53,8 +54,16 @@ export function AttendanceGrid({
           justification: s.justification || undefined,
         })),
       });
-      if (result?.error) toast.error(result.error);
-      else toast.success("Appel enregistré.");
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
+      const n = result.notifiedParents;
+      toast.success(
+        n === 0
+          ? "Appel enregistré. Aucun nouveau parent à prévenir."
+          : `Appel enregistré. ${n} ${n > 1 ? "parents prévenus" : "parent prévenu"}.`
+      );
     });
   };
 
@@ -64,6 +73,7 @@ export function AttendanceGrid({
         <TableHeader>
           <TableRow>
             <TableHead>Élève</TableHead>
+            <TableHead>Parents</TableHead>
             <TableHead className="w-24">Absent</TableHead>
             <TableHead className="w-24">Justifié</TableHead>
             <TableHead>Justification</TableHead>
@@ -72,7 +82,7 @@ export function AttendanceGrid({
         <TableBody>
           {students.length === 0 && (
             <TableRow>
-              <TableCell colSpan={4} className="text-center text-muted-foreground">
+              <TableCell colSpan={5} className="text-center text-muted-foreground">
                 Aucun élève inscrit dans cette classe.
               </TableCell>
             </TableRow>
@@ -80,6 +90,23 @@ export function AttendanceGrid({
           {students.map((s) => (
             <TableRow key={s.id}>
               <TableCell className="font-medium">{s.name}</TableCell>
+              <TableCell className="text-xs">
+                {s.parents.length === 0 ? (
+                  <span className="text-destructive">Aucun parent lié</span>
+                ) : (
+                  s.parents.map((p) => (
+                    <p key={p.id}>
+                      {p.name}
+                      {!p.hasAccount && (
+                        <span className="text-muted-foreground">
+                          {" "}
+                          (sans compte)
+                        </span>
+                      )}
+                    </p>
+                  ))
+                )}
+              </TableCell>
               <TableCell>
                 <Checkbox
                   checked={s.absent}

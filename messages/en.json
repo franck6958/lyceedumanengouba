@@ -95,6 +95,7 @@
     "myResults": "My grades & report cards",
     "myTimetable": "My timetable",
     "myAttendance": "My attendance",
+    "myNotifications": "Notifications",
     "myFees": "My fees",
     "myAnnouncements": "Announcements",
     "menu": "Menu",
@@ -123,6 +124,7 @@
       "myResults": "Your grades, averages and report cards",
       "myTimetable": "Your weekly timetable",
       "myAttendance": "Your absences and sanctions",
+      "myNotifications": "Your children's attendance",
       "myFees": "Your fees and payments",
       "myAnnouncements": "The school's announcements"
     }
@@ -143,6 +145,13 @@
     "notConfigured": "Mobile Money payment is not configured by the school.",
     "error": "Payment failed.",
     "uncertain": "No clear answer from the operator. The customer may have been charged: check before trying again."
+  },
+    "notifications": {
+    "title": "Notifications",
+    "subtitle": "You are notified at every roll call, whether your child is present or absent.",
+    "empty": "No notifications yet.",
+    "new": "New",
+    "unread": "{count, plural, one {# unread notification} other {# unread notifications}}"
   },
   "push": {
     "title": "Push notifications",

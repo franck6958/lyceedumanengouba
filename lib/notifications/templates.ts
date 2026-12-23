@@ -2,19 +2,53 @@ export type NotificationLocale = "fr" | "en";
 
 export type NotificationContent = { subject: string; body: string };
 
-export function absenceTemplate(
+type RollCallContext = {
+  studentName: string;
+  className: string;
+  teacherName: string | null;
+  date: string;
+};
+
+/** "2026-12-24" → "24/12/2026" */
+function shortDate(date: string): string {
+  return date.split("-").reverse().join("/");
+}
+
+export function presenceTemplate(
   locale: NotificationLocale,
-  p: { studentName: string; date: string; justified: boolean }
+  p: RollCallContext & { corrected: boolean }
 ): NotificationContent {
+  const date = shortDate(p.date);
   if (locale === "en") {
+    const by = p.teacherName ? ` by ${p.teacherName}` : "";
     return {
-      subject: `Absence recorded — ${p.studentName}`,
-      body: `Dear parent,\n\nAn absence was recorded for ${p.studentName} on ${p.date} (${p.justified ? "justified" : "unjustified"}).\n\n— EDUMANENGOUBA`,
+      subject: `Present — ${p.studentName}`,
+      body: `Dear parent,\n\n${p.studentName} (${p.className}) was marked present on ${date}${by}.${p.corrected ? " This corrects the absence reported earlier." : ""}\n\n— EDUMANENGOUBA`,
     };
   }
+  const by = p.teacherName ? ` par ${p.teacherName}` : "";
+  return {
+    subject: `Présence — ${p.studentName}`,
+    body: `Bonjour,\n\nPrésence confirmée pour ${p.studentName} (${p.className}) le ${date}, appel fait${by || " par le lycée"}.${p.corrected ? " Ce message corrige l'absence signalée précédemment." : ""}\n\n— EDUMANENGOUBA`,
+  };
+}
+
+export function absenceTemplate(
+  locale: NotificationLocale,
+  p: RollCallContext & { justified: boolean }
+): NotificationContent {
+  const date = shortDate(p.date);
+  if (locale === "en") {
+    const by = p.teacherName ? ` by ${p.teacherName}` : "";
+    return {
+      subject: `Absence recorded — ${p.studentName}`,
+      body: `Dear parent,\n\nAn absence was recorded for ${p.studentName} (${p.className}) on ${date}${by} — ${p.justified ? "justified" : "unjustified"}.\n\n— EDUMANENGOUBA`,
+    };
+  }
+  const by = p.teacherName ? ` par ${p.teacherName}` : "";
   return {
     subject: `Absence enregistrée — ${p.studentName}`,
-    body: `Bonjour,\n\nUne absence a été enregistrée pour ${p.studentName} le ${p.date} (${p.justified ? "justifiée" : "non justifiée"}).\n\n— EDUMANENGOUBA`,
+    body: `Bonjour,\n\nUne absence a été enregistrée pour ${p.studentName} (${p.className}) le ${date}${by} — ${p.justified ? "justifiée" : "non justifiée"}.\n\n— EDUMANENGOUBA`,
   };
 }
 

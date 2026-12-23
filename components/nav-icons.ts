@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Bell,
   BookOpen,
   Building2,
   CalendarDays,
@@ -29,6 +30,7 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   fees: Wallet,
   announcements: Megaphone,
   messages: MessagesSquare,
+  notifications: Bell,
   stats: BarChart3,
   settingsEstablishment: Building2,
   settingsUsers: UserCog,

@@ -10,7 +10,7 @@ export type AbsenceEntryValues = z.infer<typeof absenceEntrySchema>;
 
 export const absencesBatchSchema = z.object({
   class_id: z.string().min(1),
-  date: z.string().min(1),
+  date: z.iso.date(),
   entries: z.array(absenceEntrySchema),
 });
 export type AbsencesBatchValues = z.infer<typeof absencesBatchSchema>;

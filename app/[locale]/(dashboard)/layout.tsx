@@ -1,8 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { DashboardShell, type ShellNavItem } from "@/components/dashboard-shell";
+import { NotificationBell } from "@/components/notification-bell";
 import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { requireSession } from "@/lib/auth/session";
 import { NAV_ITEMS } from "@/lib/nav";
+import { getUnreadNotifications } from "@/lib/notifications/inbox";
 
 function initialsFromEmail(email: string | null): string {
   const local = (email ?? "").split("@")[0] ?? "";
@@ -35,6 +37,11 @@ export default async function DashboardLayout({
         initials: initialsFromEmail(profile.email),
       }}
       items={items}
+      headerAction={
+        profile.role === "parent" && (
+          <NotificationBell initial={await getUnreadNotifications(profile)} />
+        )
+      }
     >
       <ConfirmProvider>{children}</ConfirmProvider>
     </DashboardShell>

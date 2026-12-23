@@ -63,6 +63,13 @@ export const NAV_ITEMS: NavItem[] = [
     roles: ["eleve", "parent"],
   },
   {
+    href: "/me/notifications",
+    labelKey: "myNotifications",
+    icon: "notifications",
+    group: "portal",
+    roles: ["parent"],
+  },
+  {
     href: "/me/fees",
     labelKey: "myFees",
     icon: "fees",

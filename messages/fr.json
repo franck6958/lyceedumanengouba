@@ -95,6 +95,7 @@
     "myResults": "Mes notes & bulletins",
     "myTimetable": "Mon emploi du temps",
     "myAttendance": "Mon assiduité",
+    "myNotifications": "Notifications",
     "myFees": "Ma scolarité",
     "myAnnouncements": "Annonces",
     "menu": "Menu",
@@ -123,6 +124,7 @@
       "myResults": "Vos notes, moyennes et bulletins",
       "myTimetable": "Votre emploi du temps hebdomadaire",
       "myAttendance": "Vos absences et sanctions",
+      "myNotifications": "Présences et absences de vos enfants",
       "myFees": "Vos frais et versements",
       "myAnnouncements": "Les annonces de l'établissement"
     }
@@ -143,6 +145,13 @@
     "notConfigured": "Le paiement Mobile Money n'est pas configuré par l'établissement.",
     "error": "Paiement impossible.",
     "uncertain": "Réponse incertaine de l'opérateur. Le client a peut-être été débité : vérifiez avant de relancer."
+  },
+    "notifications": {
+    "title": "Notifications",
+    "subtitle": "Vous êtes prévenu à chaque appel, que votre enfant soit présent ou absent.",
+    "empty": "Aucune notification pour le moment.",
+    "new": "Nouveau",
+    "unread": "{count, plural, one {# notification non lue} other {# notifications non lues}}"
   },
   "push": {
     "title": "Notifications push",

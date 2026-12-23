@@ -15,6 +15,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
+import { rollCallClassFilter } from "@/lib/attendance";
 import { AttendancePicker } from "./attendance-picker";
 
 export default async function DisciplinePage() {
@@ -32,7 +33,7 @@ export default async function DisciplinePage() {
 
   const classes = currentYear
     ? await prisma.class.findMany({
-        where: { schoolYearId: currentYear.id },
+        where: { ...rollCallClassFilter(profile), schoolYearId: currentYear.id },
         orderBy: { name: "asc" },
       })
     : [];
@@ -51,7 +52,15 @@ export default async function DisciplinePage() {
           <CardTitle>Appel</CardTitle>
         </CardHeader>
         <CardContent>
-          <AttendancePicker classes={classes} />
+          {profile.role === "enseignant" && classes.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Aucune classe ne vous est affectée pour cette année.
+              L&apos;administration peut vous en attribuer une depuis votre
+              fiche du personnel.
+            </p>
+          ) : (
+            <AttendancePicker classes={classes} />
+          )}
         </CardContent>
       </Card>
 

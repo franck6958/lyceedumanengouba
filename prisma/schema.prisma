@@ -38,6 +38,7 @@ enum MomoStatus {
 enum NotificationChannel {
   email
   sms
+  app
 }
 
 enum NotificationStatus {
@@ -48,6 +49,7 @@ enum NotificationStatus {
 
 enum NotificationEvent {
   absence_recorded
+  presence_recorded
   results_published
   fee_payment_recorded
   fee_due_reminder
@@ -69,21 +71,21 @@ model Establishment {
   bulletinFooter String?
   createdAt      DateTime @default(now())
 
-  schoolYears   SchoolYear[]
-  sections      Section[]
-  classes       Class[]
-  subjects      Subject[]
-  students      Student[]
-  guardians     Guardian[]
-  staff         Staff[]
-  users         User[]
-  auditLogs     AuditLog[]
-  feeSchedules    FeeSchedule[]
-  announcements   Announcement[]
-  notifications   Notification[]
-  threads         Thread[]
-  lessons         Lesson[]
-  feeInstallments FeeInstallment[]
+  schoolYears      SchoolYear[]
+  sections         Section[]
+  classes          Class[]
+  subjects         Subject[]
+  students         Student[]
+  guardians        Guardian[]
+  staff            Staff[]
+  users            User[]
+  auditLogs        AuditLog[]
+  feeSchedules     FeeSchedule[]
+  announcements    Announcement[]
+  notifications    Notification[]
+  threads          Thread[]
+  lessons          Lesson[]
+  feeInstallments  FeeInstallment[]
   momoTransactions MobileMoneyTransaction[]
 }
 
@@ -142,6 +144,7 @@ model Class {
   staffAssignments StaffAssignment[]
   grades           Grade[]
   absences         Absence[]
+  attendance       AttendanceRecord[]
   feeSchedules     FeeSchedule[]
   announcements    Announcement[]
   lessons          Lesson[]
@@ -192,13 +195,14 @@ model Student {
   address         String?
   createdAt       DateTime      @default(now())
 
-  guardians   StudentGuardian[]
-  enrollments Enrollment[]
-  userLink    User?
-  grades          Grade[]
-  remarks         ReportCardRemark[]
-  absences        Absence[]
-  sanctions       Sanction[]
+  guardians        StudentGuardian[]
+  enrollments      Enrollment[]
+  userLink         User?
+  grades           Grade[]
+  remarks          ReportCardRemark[]
+  absences         Absence[]
+  attendance       AttendanceRecord[]
+  sanctions        Sanction[]
   payments         Payment[]
   notifications    Notification[]
   feeInstallments  FeeInstallment[]
@@ -262,6 +266,7 @@ model Staff {
   assignments      StaffAssignment[]
   userLink         User?
   absencesRecorded Absence[]          @relation("AbsenceRecordedBy")
+  attendanceTaken  AttendanceRecord[] @relation("AttendanceRecordedBy")
   sanctionsDecided Sanction[]         @relation("SanctionDecidedBy")
   paymentsRecorded Payment[]          @relation("PaymentRecordedBy")
   gradesEntered    Grade[]            @relation("GradeEnteredBy")
@@ -282,23 +287,23 @@ model StaffAssignment {
 }
 
 model User {
-  id              String        @id @default(cuid())
-  establishmentId String
-  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
-  email           String        @unique
-  passwordHash    String
-  role            UserRole
-  sectionScope    SectionCode?
-  staffId         String?       @unique
-  staff           Staff?        @relation(fields: [staffId], references: [id], onDelete: SetNull)
-  studentId       String?       @unique
-  student         Student?      @relation(fields: [studentId], references: [id], onDelete: SetNull)
-  guardianId      String?       @unique
-  guardian        Guardian?     @relation(fields: [guardianId], references: [id], onDelete: SetNull)
-  preferredLocale String        @default("fr")
-  failedLoginAttempts Int        @default(0)
-  lockedUntil     DateTime?
-  createdAt       DateTime      @default(now())
+  id                  String        @id @default(cuid())
+  establishmentId     String
+  establishment       Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  email               String        @unique
+  passwordHash        String
+  role                UserRole
+  sectionScope        SectionCode?
+  staffId             String?       @unique
+  staff               Staff?        @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  studentId           String?       @unique
+  student             Student?      @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  guardianId          String?       @unique
+  guardian            Guardian?     @relation(fields: [guardianId], references: [id], onDelete: SetNull)
+  preferredLocale     String        @default("fr")
+  failedLoginAttempts Int           @default(0)
+  lockedUntil         DateTime?
+  createdAt           DateTime      @default(now())
 
   auditLogs            AuditLog[]
   threadsCreated       Thread[]            @relation("ThreadCreatedBy")
@@ -526,6 +531,24 @@ model Announcement {
 // Notifications (e-mail / SMS)
 // ---------------------------------------------------------------------------
 
+/// One roll-call result per student and day. Absence only stores absences, so
+/// this is what tells "present" apart from "roll call not taken yet".
+model AttendanceRecord {
+  id           String   @id @default(cuid())
+  studentId    String
+  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classId      String
+  class        Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  date         DateTime @db.Date
+  present      Boolean
+  recordedById String?
+  recordedBy   Staff?   @relation("AttendanceRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+  recordedAt   DateTime @default(now())
+
+  @@unique([studentId, date])
+  @@index([classId, date])
+}
+
 model Notification {
   id              String              @id @default(cuid())
   establishmentId String
@@ -543,9 +566,11 @@ model Notification {
   status          NotificationStatus  @default(pending)
   error           String?
   sentAt          DateTime?
+  readAt          DateTime?
   createdAt       DateTime            @default(now())
 
   @@index([establishmentId])
+  @@index([guardianId, channel, createdAt])
   @@index([status])
   @@index([createdAt])
 }
