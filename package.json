@@ -11,6 +11,7 @@
     "seed:admin": "tsx --env-file=.env.local scripts/bootstrap-admin.ts",
     "seed:classes": "tsx --env-file=.env.local scripts/seed-classes.ts",
     "seed:students": "tsx --env-file=.env.local scripts/seed-students.ts",
+    "seed:demo": "tsx --env-file=.env.local scripts/seed-demo-data.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed"

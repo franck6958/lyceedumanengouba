@@ -34,6 +34,54 @@ export async function computeStudentBalance(
   };
 }
 
+/**
+ * Fee totals for many students at once, with the same rules as
+ * computeStudentBalance but a fixed number of queries.
+ */
+export async function computeStudentBalances(
+  studentIds: string[],
+  schoolYearId: string
+) {
+  const [enrollments, schedules, payments] = await Promise.all([
+    prisma.enrollment.findMany({
+      where: { schoolYearId },
+      select: { studentId: true, classId: true },
+    }),
+    prisma.feeSchedule.findMany({
+      where: { schoolYearId },
+      select: { classId: true, amount: true },
+    }),
+    prisma.payment.groupBy({
+      by: ["studentId"],
+      where: { schoolYearId },
+      _sum: { amount: true },
+    }),
+  ]);
+
+  const classByStudent = new Map(
+    enrollments.map((e) => [e.studentId, e.classId])
+  );
+  const paidByStudent = new Map(
+    payments.map((p) => [p.studentId, p._sum.amount ?? 0])
+  );
+  let commonDue = 0;
+  const dueByClass = new Map<string, number>();
+  for (const s of schedules) {
+    if (s.classId === null) commonDue += s.amount;
+    else dueByClass.set(s.classId, (dueByClass.get(s.classId) ?? 0) + s.amount);
+  }
+
+  return new Map(
+    studentIds.map((id) => {
+      const classId = classByStudent.get(id);
+      const totalDue =
+        commonDue + (classId ? (dueByClass.get(classId) ?? 0) : 0);
+      const totalPaid = paidByStudent.get(id) ?? 0;
+      return [id, { totalDue, totalPaid, balance: totalDue - totalPaid }];
+    })
+  );
+}
+
 export type InstallmentRow = {
   id: string;
   label: string;

@@ -1,17 +1,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Link } from "@/i18n/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ADMIN_ROLES } from "@/lib/auth/session";
-import { computeStudentBalance } from "@/lib/fees";
+import { computeStudentBalances } from "@/lib/fees";
 import { FeeScheduleManager } from "./fee-schedule-manager";
+import { StudentBalances } from "./student-balances";
 
 export default async function FeesPage() {
   const profile = await requireRole(
@@ -46,16 +38,20 @@ export default async function FeesPage() {
     }),
     prisma.student.findMany({
       where: { establishmentId: profile.establishmentId },
+      select: { id: true, firstName: true, lastName: true },
       orderBy: { lastName: "asc" },
     }),
   ]);
 
-  const balances = await Promise.all(
-    students.map(async (s) => ({
-      student: s,
-      ...(await computeStudentBalance(s.id, currentYear.id)),
-    }))
+  const balanceByStudent = await computeStudentBalances(
+    students.map((s) => s.id),
+    currentYear.id
   );
+  const balances = students.map((s) => ({
+    id: s.id,
+    name: `${s.lastName} ${s.firstName}`,
+    ...balanceByStudent.get(s.id)!,
+  }));
 
   return (
     <div className="flex flex-col gap-6">
@@ -79,47 +75,7 @@ export default async function FeesPage() {
           <CardTitle className="text-sm">Situation des élèves</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Élève</TableHead>
-                <TableHead>Dû</TableHead>
-                <TableHead>Versé</TableHead>
-                <TableHead>Solde</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {balances.length === 0 && (
-                <TableRow>
-                  <TableCell
-                    colSpan={4}
-                    className="text-center text-muted-foreground"
-                  >
-                    Aucun élève.
-                  </TableCell>
-                </TableRow>
-              )}
-              {balances.map((b) => (
-                <TableRow key={b.student.id}>
-                  <TableCell className="font-medium">
-                    <Link
-                      href={`/students/${b.student.id}`}
-                      className="hover:underline"
-                    >
-                      {b.student.lastName} {b.student.firstName}
-                    </Link>
-                  </TableCell>
-                  <TableCell>{b.totalDue.toLocaleString("fr-FR")} FCFA</TableCell>
-                  <TableCell>{b.totalPaid.toLocaleString("fr-FR")} FCFA</TableCell>
-                  <TableCell
-                    className={b.balance > 0 ? "text-destructive font-medium" : ""}
-                  >
-                    {b.balance.toLocaleString("fr-FR")} FCFA
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <StudentBalances rows={balances} />
         </CardContent>
       </Card>
     </div>
